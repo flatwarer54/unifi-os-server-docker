@@ -1,0 +1,4 @@
+# Local settings and UniFi data. Never commit these.
+.env
+/data/
+*.tgz

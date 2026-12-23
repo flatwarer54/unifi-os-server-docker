@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # New lemker image releases. CI deploys each one before you decide.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    # Early adopters of v2.0.0 were hit by upgrade bugs. Let releases settle first.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

@@ -1,0 +1,8 @@
+[Unit]
+Description=Restore UniFi Network if the image ships an older version than the database
+After=unifi-core.service uos-agent.service
+
+# Type=exec so a slow reinstall never holds up the rest of the boot.
+[Service]
+Type=exec
+ExecStart=/bin/bash /opt/uos-fixes/network-guard.sh restore

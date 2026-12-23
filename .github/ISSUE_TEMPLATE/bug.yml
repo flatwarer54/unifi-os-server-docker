@@ -1,0 +1,25 @@
+name: Problem
+description: Something does not start, update or connect
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host
+      description: Distribution, CPU type, and the output of `docker version -f '{{.Server.Version}}'` and `docker compose version --short`
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Remove addresses and account names first.
+        `docker exec unifi-os-server systemctl --failed`
+        `docker exec unifi-os-server journalctl -b -u uos-network-guard -u unifi --no-pager | tail -100`
+      render: text
