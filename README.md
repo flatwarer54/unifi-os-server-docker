@@ -59,10 +59,13 @@ Tested on:
 | Ubuntu 24.04, GitHub runner | amd64 | 28.0.4 | 2.38.2 | 7.0.0-1020 |
 | Ubuntu 24.04, GitHub runner | arm64 | 28.0.4 | 2.38.2 | 7.0.0-1020 |
 
-Also tested: updating to Network 11.1.61-38169-1 (amd64). A new, unconfigured console uses about
-1.2 GiB of memory. The image is a 775 MB download and takes 2.7 GB of disk.
+Also tested: updating to Network 11.1.61-38169-1 (amd64), which adds `unifi-matter-controller` 1.0.3
+and stops using MongoDB.
 
-CI uses `actions/checkout` 7.0.1, `actions/upload-artifact` 7.0.2 and ShellCheck from the runner image.
+A new, unconfigured console uses about 1.2 GiB of memory. The image is a 775 MB download and takes
+2.7 GB of disk.
+
+CI uses `actions/checkout` 7.0.1, `actions/upload-artifact` 7.0.2 and ShellCheck 0.9.0.
 
 ## Install
 
