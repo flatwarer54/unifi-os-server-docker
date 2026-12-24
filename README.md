@@ -262,7 +262,10 @@ away for a few minutes. Your network keeps working.
 - **UniFi OS:** comes with a new image. Read the [changelog](CHANGELOG.md) first.
 
 **Roll back** by checking out the release you had and restoring the backup you made before
-the update: `scripts/restore.sh <archive> --replace`. Never run an older image on newer data.
+the update, in that order: `git checkout <release>`, then
+`scripts/restore.sh <archive> --replace`. Never run an older image on newer data.
+Release 1.0.0 has no restore script and uses the same image as the release after it, so
+going back to 1.0.0 needs no restore, only its Compose file. That way back is not tested.
 
 ### From release 1.0.0
 
@@ -274,6 +277,7 @@ project name. Your data stays where it is.
 docker stop -t 300 unifi-os-server    # 1.0.0 gave it only 10 seconds to shut down
 docker compose -p unifi down
 git pull
+scripts/backup.sh                     # the server is stopped: a good moment
 docker compose up -d
 ```
 

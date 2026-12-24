@@ -27,11 +27,12 @@ by every test run, in lines that start with `info` or `pass`.
 | Clean shutdown | 20 or 21 s in every run, both CPU types. Exit code 0. | `tests/integration.sh deploy`, "the shutdown took" |
 | Shutdown with Docker's default of 10 s | Killed after 11 s. Exit code 137. | `docker stop -t 10 unifi-os-server; docker inspect -f '{{.State.ExitCode}}' unifi-os-server` |
 | The databases when killed at 10 s | Both had finished. PostgreSQL logged "database system is shut down" and MongoDB "shutting down with code:0" within about a second of the stop request. On the next start PostgreSQL reported a clean shutdown. | `/var/log/postgresql/*.log` and `/data/unifi/logs` in the container |
+| Where the 20 s go | Network, PostgreSQL, MongoDB and RabbitMQ had all stopped 3 s after the stop request. The other 17 s pass in one UniFi OS unit, `shutdown-hooks-holder.service`. What it waits for was not looked into. | `tests/integration.sh deploy`, "services in the order they finished stopping" |
 | Stop limits the image sets itself | Network 15 min, PostgreSQL 1 h, MongoDB 5 min, most others 90 s | `docker exec unifi-os-server systemctl show -p TimeoutStopUSec unifi postgresql@14-main unifi-mongodb unifi-core` |
 
-So release 1.0.0 killed the container on every stop, and no damage from it was seen. What
-the remaining seconds are spent on is in the list of services that the deploy test prints
-after "services in the order they finished stopping".
+So release 1.0.0 killed the container on every stop, and no damage from it was seen. The
+kill at 10 s fell into `shutdown-hooks-holder.service`, after the databases had stopped.
+Whether cutting that unit short loses anything is not known.
 
 ## Updates and the guard
 
@@ -61,6 +62,8 @@ The device is `tests/fake-ap.py`. It is not hardware.
 | What | Measured | See it again |
 |---|---|---|
 | Archive of a new console with one device | 20 MB, 5055 entries | `tests/integration.sh backup`, "Backup written" |
+| `scripts/backup.sh` from start to end | 27 s. The console is back about 20 s later. | `backup`, "backup.sh took" |
+| `scripts/restore.sh` into an empty folder | 3 s, then the server starts | `backup`, "restore.sh took" |
 | Restore into an empty folder, and over a running server | Owner signs in, device still adopted, no failed services | `backup`, the lines after each restore |
 
 ## The cgroup tree

@@ -91,8 +91,9 @@ and then kills the container, which is what release 1.0.0 did on every stop, res
 recreate. `compose.yaml` now allows five minutes.
 
 What was seen when the container was killed: exit code 137, and both databases had
-already finished stopping. No damaged data was seen. The measurement was on an empty
-console, so it says little about a busy one.
+already finished stopping. They stop within 3 seconds. The other 17 pass in a UniFi OS
+unit, `shutdown-hooks-holder.service`, and the kill fell into that. No damaged data was
+seen. The measurement was on an empty console, so it says little about a busy one.
 
 ## What the console announces
 

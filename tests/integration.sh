@@ -374,6 +374,9 @@ if [ "$mode" = upgrade ]; then
     ok "the old server shut down by itself (exit code, 137 = killed)" "$(docker inspect -f '{{.State.ExitCode}}' "$c")" 0
     docker compose -p "$from_project" down > /dev/null 2>&1
     ok "the old container is gone (containers left)" "$(docker ps -aq -f "name=^$c$" | wc -l)" 0
+    bash scripts/backup.sh "$dir/out" > backup.log 2>&1
+    ok "backup.sh works while no server exists (exit code)" $? 0
+    tail -n 2 backup.log | head -n 1
     docker compose up -d || exit 1
     still_there "the update from $from"
     ok "the server is in the new Compose project" "$(project)" unifi-os-server

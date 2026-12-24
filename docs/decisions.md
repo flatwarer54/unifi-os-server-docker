@@ -122,9 +122,11 @@ allows 10 and then kills. Five minutes is what the image gives MongoDB to stop, 
 times what was measured. A shutdown that finishes early does not wait for the rest.
 
 **What was and was not seen.** With 10 seconds the container was killed (exit code 137).
-Both databases had already logged a clean stop by then, and no damage was seen. The
-measurement was on an idle, empty console. The longer allowance removes a risk. It does
-not repair damage that was observed.
+Both databases had already logged a clean stop by then: they stop within 3 seconds, and
+the other 17 pass in a UniFi OS unit called `shutdown-hooks-holder.service`. No damage was
+seen. The measurement was on an idle, empty console, and what that unit does was not
+looked into. The longer allowance removes a risk. It does not repair damage that was
+observed.
 
 **Turned down.** 15 minutes or an hour, the limits the image gives Network and PostgreSQL:
 if something hangs, `docker compose down` would hang that long.
