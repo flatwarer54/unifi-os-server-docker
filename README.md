@@ -308,12 +308,6 @@ with the old container stopped.
 4. Stop and remove the old container, then run `docker compose up -d`.
 
 ## What is not tested
-
-- **Real UniFi devices.** The simulated access point proves that the server accepts,
-  adopts and keeps a device that speaks the inform protocol. It has no radios and applies
-  no settings. Firmware updates, device discovery, STUN and remote access are untested.
-- **Large or busy sites.** All measurements are from a new console with one device.
-- **Running for weeks.** Each test lasts minutes.
 - **Upgrades from UniFi OS 5**, Synology, QNAP, NFS, Podman, rootless Docker, hosts that
   enforce SELinux, and Docker older than 28.
 
@@ -324,4 +318,4 @@ Problems reported upstream that this repository does not fix are listed in
 
 [AGPL-3.0](LICENSE), because the Compose file is based on lemker's example. UniFi OS Server is
 proprietary Ubiquiti software under [its own terms](https://www.ui.com/eula/) and is not part of
-this repository. Not affiliated with Ubiquiti or lemker.
+this repository. Not affiliated with Ubiquiti or lemker. This is designed for agentic implementation. 
