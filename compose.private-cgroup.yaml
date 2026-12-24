@@ -1,0 +1,55 @@
+# Optional. Keeps the container out of the host's cgroup tree.
+#
+# compose.yaml alone uses "cgroup: host" and mounts the host's /sys/fs/cgroup writable,
+# as upstream does: a root process in the container can then see the cgroups of
+# everything else on the host and write to that tree. With this file the container gets
+# its own cgroup namespace instead and sees only itself.
+#
+# Needs Docker Engine 28.0 or newer ("writable-cgroups" does not exist before) and
+# Docker Compose 2.24 or newer ("!override"). Older Docker stops with
+# "invalid --security-opt". What CI tests with this file: docs/observations.md.
+#
+# To use it for every command, add this line to .env:
+#   COMPOSE_FILE=compose.yaml:compose.private-cgroup.yaml
+services:
+  unifi-os-server:
+    cgroup: private
+    security_opt:
+      - writable-cgroups=true
+    # The list from compose.yaml without /sys/fs/cgroup. Compose cannot remove one entry,
+    # so the whole list is repeated. CI checks that the two lists stay the same otherwise.
+    volumes: !override
+      - ${DATA_DIR:-./data}/persistent:/persistent
+      - ${DATA_DIR:-./data}/data:/data
+      - ${DATA_DIR:-./data}/var-log:/var/log
+      - ${DATA_DIR:-./data}/srv:/srv
+      - ${DATA_DIR:-./data}/etc-rabbitmq-ssl:/etc/rabbitmq/ssl
+
+      # ONLY when upgrading from image v1.x: see compose.yaml.
+      # - ${DATA_DIR:-./data}/var-lib-unifi:/var/lib/unifi
+      # - ${DATA_DIR:-./data}/var-lib-mongodb:/var/lib/mongodb
+
+      - type: bind
+        source: ./fixes/network-guard.sh
+        target: /opt/uos-fixes/network-guard.sh
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./fixes/unifi.service.conf
+        target: /etc/systemd/system/unifi.service.d/50-uos-fixes.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./fixes/uos-network-guard.service
+        target: /etc/systemd/system/uos-network-guard.service
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./fixes/multi-user.target.conf
+        target: /etc/systemd/system/multi-user.target.d/50-uos-fixes.conf
+        read_only: true
+        bind:
+          create_host_path: false

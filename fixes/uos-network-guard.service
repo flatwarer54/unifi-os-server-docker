@@ -6,3 +6,9 @@ After=unifi-core.service uos-agent.service
 [Service]
 Type=exec
 ExecStart=/bin/bash /opt/uos-fixes/network-guard.sh restore
+# A failed restore is most often an internet outage. Try again after 1 minute, then at
+# growing intervals up to once an hour, for as long as the container runs.
+Restart=on-failure
+RestartSec=1min
+RestartSteps=6
+RestartMaxDelaySec=1h

@@ -3,6 +3,48 @@
 This project follows [Semantic Versioning](https://semver.org/). A new UniFi OS major version
 is a new major version here.
 
+## 1.1.0 - 2026-12-23
+
+Fixes for the findings of a review in December 2026. Each finding and what was done about
+it is in [docs/review-2026-12.md](docs/review-2026-12.md). The image is unchanged.
+
+**Coming from 1.0.0, one manual step is needed:** see the README, "From release 1.0.0".
+
+### Changed
+
+- The container gets five minutes to shut down. With Docker's default of 10 seconds it was
+  killed on every stop, restart and recreate: a clean shutdown takes about 20.
+- The Compose project is now called `unifi-os-server`, not `unifi`.
+- The guard waits while UniFi OS's own installers are running, cuts off an install that
+  hangs, and no longer gives up for good: systemd runs it again after a minute, then less
+  often, up to once an hour.
+- A missing file in `fixes/` now stops `docker compose up` with an error. Before, Docker
+  created an empty folder in its place and the server ran without the fix.
+- An update that changes only a fix now takes effect with `docker compose up -d`.
+- CI runs on pull requests, including those from forks and Dependabot, and on `main`.
+- Dependabot waits 14 days before proposing a new image.
+
+### Added
+
+- `scripts/backup.sh` and `scripts/restore.sh`.
+- `UI_BIND_ADDRESS` and `DEVICE_BIND_ADDRESS`, to listen on one address of the host.
+- `compose.private-cgroup.yaml`: on Docker 28 or newer, keeps the container out of the
+  host's cgroup tree.
+- `network-guard.sh status`.
+- Tests on the real image for first-run setup, adoption of a simulated access point, a
+  clean shutdown, backup and restore, the update from 1.0.0, a recreate with UniFi OS's
+  update cache intact, and a version that cannot be restored.
+- A test of the guard's tests: 22 deliberate breaks, each of which must be noticed.
+- `AGENTS.md`, `docs/decisions.md`, `docs/observations.md` and `docs/review-2026-12.md`.
+- Two optional ports from upstream's example, commented out: 5671 and 11084.
+
+### Documentation
+
+- Docker opens published ports ahead of `ufw` and `firewalld`. The README now says so.
+- The console announces its internal address (upstream issue 247). That is now near the
+  top of the README.
+- How to report a security problem privately.
+
 ## 1.0.0 - 2026-12-22
 
 First release, with UniFi OS Server 6.0.24 and Network 10.6.109.
