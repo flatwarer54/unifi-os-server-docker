@@ -3,7 +3,7 @@
 This project follows [Semantic Versioning](https://semver.org/). A new UniFi OS major version
 is a new major version here.
 
-## Unreleased, planned as 1.1.0
+## 1.1.0 - 2026-12-23
 
 Fixes for the findings of a review in December 2026. Each finding and what was done about
 it is in [docs/review-2026-12.md](docs/review-2026-12.md). The image is unchanged.
