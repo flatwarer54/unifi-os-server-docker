@@ -10,6 +10,13 @@ is a new major version here.
 - The update test also starts from release 1.1.0, with the README's usual steps: backup,
   `git pull`, `docker compose up -d`.
 
+### Fixed
+
+- The scripts in `scripts/` can be run by name. In 1.1.0 they were not marked as
+  executable, so `scripts/backup.sh` and `scripts/restore.sh`, as the README writes them,
+  answered "Permission denied". With `bash` in front they work, which is how the tests
+  ran them. The tests now run them as the README does, and CI checks the mark.
+
 ### Corrected
 
 - The entry for 1.1.0 said that Dependabot waits 14 days before proposing a new image. For

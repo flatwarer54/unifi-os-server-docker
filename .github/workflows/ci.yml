@@ -26,14 +26,21 @@ jobs:
           persist-credentials: false
       - name: Lint shell scripts
         run: shellcheck --severity=warning -x fixes/*.sh scripts/*.sh tests/*.sh
+      - name: The scripts can be run by name, as the documents say
+        run: |
+          for script in scripts/*.sh; do
+            # common.sh is read by the others and never run.
+            [ "$script" = scripts/common.sh ] || [ -x "$script" ] ||
+              { echo "::error::$script is not executable. Fix: git update-index --chmod=+x $script"; exit 1; }
+          done
       - name: The device simulator compiles
         run: python3 -m py_compile tests/fake-ap.py
       - name: Check the Compose files
         run: bash tests/compose-files.sh
       - name: The fixes label in compose.yaml matches fixes/
-        run: bash scripts/fixes-hash.sh --check
+        run: scripts/fixes-hash.sh --check
       - name: The table in README.md matches versions/
-        run: bash scripts/update-versions.sh --check
+        run: scripts/update-versions.sh --check
       - name: Test the guard's decisions
         run: bash tests/guard-logic.sh
       - name: Test that those tests notice a broken guard

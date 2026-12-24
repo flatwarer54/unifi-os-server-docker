@@ -256,7 +256,7 @@ if [ "$mode" = deploy ]; then
     docker compose up -d > /dev/null 2>&1
     ok "with the old label Compose keeps the container" "$([ "$(docker inspect -f '{{.Id}}' "$c")" = "$before" ] && echo kept)" kept
     ok "and the container still has the old file (lines with the change)" "$(x grep -c 'changed by the test' /opt/uos-fixes/network-guard.sh)" 0
-    bash scripts/fixes-hash.sh --write > /dev/null
+    scripts/fixes-hash.sh --write > /dev/null
     docker compose up -d > /dev/null 2>&1 || exit 1
     ok "with the new label Compose makes a new container" "$([ "$(docker inspect -f '{{.Id}}' "$c")" != "$before" ] && echo new)" new
     still_there "an update of a fix"
@@ -336,7 +336,7 @@ if [ "$mode" = backup ]; then
 
     echo "--- backup"
     began=$SECONDS
-    bash scripts/backup.sh "$dir/out" || { echo "FAIL  scripts/backup.sh failed"; exit 1; }
+    scripts/backup.sh "$dir/out" || { echo "FAIL  scripts/backup.sh failed"; exit 1; }
     info "backup.sh took $((SECONDS - began)) s, and the console was away for most of it"
     archives=("$dir"/out/*.tgz)
     archive=${archives[0]}
@@ -346,7 +346,7 @@ if [ "$mode" = backup ]; then
     still_there "the backup"
 
     echo "--- restore over a running server, without --replace"
-    bash scripts/restore.sh "$archive" > restore.log 2>&1
+    scripts/restore.sh "$archive" > restore.log 2>&1
     ok "restore.sh refuses (exit code)" $? 1
     tail -n 2 restore.log
     ok "and the server keeps running" "$(active)" active
@@ -355,13 +355,13 @@ if [ "$mode" = backup ]; then
     docker compose down > /dev/null 2>&1
     wipe_data
     began=$SECONDS
-    bash scripts/restore.sh "$archive" || { echo "FAIL  scripts/restore.sh failed"; exit 1; }
+    scripts/restore.sh "$archive" || { echo "FAIL  scripts/restore.sh failed"; exit 1; }
     info "restore.sh took $((SECONDS - began)) s"
     still_there "a restore into an empty folder"
 
     echo "--- restore over a running server, with --replace"
     x touch /data/made-after-the-backup
-    bash scripts/restore.sh "$archive" --replace || { echo "FAIL  scripts/restore.sh --replace failed"; exit 1; }
+    scripts/restore.sh "$archive" --replace || { echo "FAIL  scripts/restore.sh --replace failed"; exit 1; }
     still_there "a restore with --replace"
     ok "what was made after the backup is gone" "$(x sh -c '[ -e /data/made-after-the-backup ] && echo still there')" ""
 fi
@@ -379,7 +379,7 @@ if [ "$mode" = upgrade ]; then
         ok "the old server shut down by itself (exit code, 137 = killed)" "$(docker inspect -f '{{.State.ExitCode}}' "$c")" 0
         docker compose -p "$from_project" down > /dev/null 2>&1
         ok "the old container is gone (containers left)" "$(docker ps -aq -f "name=^$c$" | wc -l)" 0
-        bash scripts/backup.sh "$dir/out" > backup.log 2>&1
+        scripts/backup.sh "$dir/out" > backup.log 2>&1
         ok "backup.sh works while no server exists (exit code)" $? 0
         grep -m 1 '^Backup written' backup.log
         docker compose up -d || exit 1
@@ -388,6 +388,7 @@ if [ "$mode" = upgrade ]; then
     else
         echo "--- update, as the README describes it: backup, git pull, docker compose up -d"
         before=$(docker inspect -f '{{.Id}}' "$c")
+        # With "bash": release 1.1.0 did not mark its scripts as executable.
         (cd old && bash scripts/backup.sh "$dir/out") > backup.log 2>&1
         ok "the backup script of $from works on its running server (exit code)" $? 0
         grep -m 1 '^Backup written' backup.log

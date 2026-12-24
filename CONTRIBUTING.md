@@ -9,8 +9,8 @@ shellcheck --severity=warning -x fixes/*.sh scripts/*.sh tests/*.sh
 bash tests/compose-files.sh          # seconds, needs Docker Compose and jq
 bash tests/guard-logic.sh            # seconds, needs Linux with dpkg
 bash tests/guard-mutations.sh        # under a minute: do the tests notice a broken guard?
-bash scripts/fixes-hash.sh --check
-bash scripts/update-versions.sh --check
+scripts/fixes-hash.sh --check
+scripts/update-versions.sh --check
 ```
 
 The real-image tests need a Linux Docker host with the ports free, `jq`, and `python3`

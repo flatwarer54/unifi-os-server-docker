@@ -104,6 +104,7 @@ Most important first. Each says how to find out.
 | Every file in `fixes/` is mounted read-only with `create_host_path: false` | The server runs without a fix, silently | `compose-files.sh`, `integration.sh deploy` |
 | `compose.private-cgroup.yaml` differs from `compose.yaml` only in the cgroup settings | The option drifts into a different server | `compose-files.sh` |
 | The guard never lets an older version start, never lowers what it remembers, and installs only from `https://fw-download.ubnt.com/` | Data that the old version cannot read. Code from elsewhere running as root. | `guard-logic.sh`, `guard-mutations.sh` |
+| Every script in `scripts/` except `common.sh` is executable in git | "Permission denied" for whoever follows the README | CI, "The scripts can be run by name", and `integration.sh backup` |
 | Nothing private and no Ubiquiti file in the repository | The owner's network, or Ubiquiti's licence | Nothing automatic. Look before you commit. |
 
 ## How to work here
@@ -138,6 +139,10 @@ Each of these cost time once.
   without a login, the field was empty and not `true`. Calls under `/proxy/network/`
   need the cookie and the `X-Csrf-Token` header that `/api/auth/login` returns.
 - The tests refuse to start if a container named `unifi-os-server` exists.
+- Windows does not keep the executable mark of a file. A script written there is not
+  executable in git until `git update-index --chmod=+x FILE`. Release 1.1.0 went out with
+  four such scripts. A test that runs `bash scripts/x.sh` does not notice: run a script
+  the way the README writes it.
 - GitHub writes the squash merge of a pull request under the account's profile name,
   whatever `git config user.name` says on your machine.
 - More, about the container itself, in `docs/observations.md`, "Things that mislead".
