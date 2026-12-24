@@ -19,6 +19,7 @@ This repository adds:
 
 What you get, read from the running container and checked by CI on every change:
 
+<!-- versions:start -->
 | Component | Version |
 | --- | --- |
 | Image | `ghcr.io/lemker/unifi-os-server:v2.0.0` |
@@ -46,6 +47,7 @@ What you get, read from the running container and checked by CI on every change:
 | Fluent Bit | 5.0.9 |
 | Net-SNMP | 5.9.4+dfsg-2+deb13u1 |
 | OpenSSL | 3.5.9-1~deb13u1 |
+<!-- versions:end -->
 
 The complete package lists (311 on Intel/AMD, 310 on ARM) are in
 [versions/packages-amd64.txt](versions/packages-amd64.txt) and

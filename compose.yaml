@@ -1,7 +1,8 @@
 # UniFi OS Server from lemker's unmodified image, plus the fixes in ./fixes.
 # Based on the example in https://github.com/lemker/unifi-os-server (AGPL-3.0).
 # One container: the databases run inside it. Do not add a database service.
-name: unifi
+# How to use it: README.md. Why each line is the way it is: docs/decisions.md.
+name: unifi-os-server
 
 services:
   unifi-os-server:
@@ -9,6 +10,10 @@ services:
     image: ghcr.io/lemker/unifi-os-server:v2.0.0@sha256:1c0c348bc71238a338c19c096723fdf8f1368fa28eb4aebadca6077551ff229d
     container_name: unifi-os-server
     restart: unless-stopped
+    # A clean shutdown took 21 s when measured. Docker's default of 10 s kills the container.
+    stop_grace_period: 5m
+    # Gives the container the host's whole cgroup tree, writable. On Docker 28 or newer
+    # you can avoid that: see compose.private-cgroup.yaml.
     cgroup: host
     pids_limit: 65536
     cap_add:
@@ -19,6 +24,11 @@ services:
       host.containers.internal: host-gateway
     environment:
       UOS_SYSTEM_IP: ${UOS_SYSTEM_IP:?set this in .env to the address your UniFi devices can reach}
+    labels:
+      # Changes when a file in ./fixes changes, so that "docker compose up -d" recreates
+      # the container. Without it an update that only touches ./fixes would not take effect.
+      # Set by scripts/fixes-hash.sh, checked by CI.
+      io.github.flatwarer54.uos-fixes.sha256: b58c52c175bc16bbd315bf6688314ecc1e6c724c7e257c70483f1d80d00da8b6
     tmpfs:
       - /run:exec
       - /run/lock
@@ -40,16 +50,41 @@ services:
       # - ${DATA_DIR:-./data}/var-lib-unifi:/var/lib/unifi
       # - ${DATA_DIR:-./data}/var-lib-mongodb:/var/lib/mongodb
 
-      # Fixes, mounted read-only over the stock image.
-      - ./fixes/network-guard.sh:/opt/uos-fixes/network-guard.sh:ro
-      - ./fixes/unifi.service.conf:/etc/systemd/system/unifi.service.d/50-uos-fixes.conf:ro
-      - ./fixes/uos-network-guard.service:/etc/systemd/system/uos-network-guard.service:ro
-      - ./fixes/multi-user.target.conf:/etc/systemd/system/multi-user.target.d/50-uos-fixes.conf:ro
+      # Fixes, mounted read-only over the stock image. "create_host_path: false" makes
+      # Docker stop with an error when a file is missing. Without it Docker would create
+      # an empty folder in its place and the server would run without the fix.
+      - type: bind
+        source: ./fixes/network-guard.sh
+        target: /opt/uos-fixes/network-guard.sh
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./fixes/unifi.service.conf
+        target: /etc/systemd/system/unifi.service.d/50-uos-fixes.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./fixes/uos-network-guard.service
+        target: /etc/systemd/system/uos-network-guard.service
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./fixes/multi-user.target.conf
+        target: /etc/systemd/system/multi-user.target.d/50-uos-fixes.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    # Published ports are reachable from every network the host is on, and Docker opens
+    # them past ufw and firewalld. To listen on one address only, set UI_BIND_ADDRESS and
+    # DEVICE_BIND_ADDRESS in .env. See "Who can reach it" in README.md.
     ports:
-      - 11443:443 # Web UI
-      - 8080:8080 # Device inform
-      - 3478:3478/udp # STUN, also needed for remote management
-      - 10001:10002/udp # Device discovery
+      - ${UI_BIND_ADDRESS:+${UI_BIND_ADDRESS}:}11443:443 # Web UI
+      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS}:}8080:8080 # Device inform
+      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS}:}3478:3478/udp # STUN, also needed for remote management
+      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS}:}10001:10002/udp # Device discovery
       # Optional, uncomment what you use:
       # - 8444:8444 # Hotspot portal (HTTPS)
       # - 8880-8882:8880-8882 # Hotspot redirect (HTTP)
@@ -57,6 +92,8 @@ services:
       # - 5514:5514/udp # Remote syslog
       # - 9543:9543 # Identity Hub
       # - 28082:28082 # Support file download
+      # - 5671:5671 # AMQPS. In upstream's example, purpose not documented there
+      # - 127.0.0.1:11084:11084 # In upstream's example for this host only, purpose not documented there
     healthcheck:
       test: curl --fail http://127.0.0.1/api/ping || exit 1
       interval: 60s
