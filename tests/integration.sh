@@ -33,7 +33,7 @@ newer=${TEST_NETWORK:-11.1.61-38169-1}
 # The release to update from, and the Compose project name it used. CI runs this mode
 # once for each release the README gives update steps for. After a release:
 # CONTRIBUTING.md, "Releasing".
-from=${UPGRADE_FROM:-v1.1.0}
+from=${UPGRADE_FROM:-v1.1.1}
 case "$from" in v1.0.0) from_project=unifi ;; *) from_project=unifi-os-server ;; esac
 c=unifi-os-server
 mac=02:15:6d:00:00:42 # the simulated access point, tests/fake-ap.py
@@ -388,8 +388,10 @@ if [ "$mode" = upgrade ]; then
     else
         echo "--- update, as the README describes it: backup, git pull, docker compose up -d"
         before=$(docker inspect -f '{{.Id}}' "$c")
-        # With "bash": release 1.1.0 did not mark its scripts as executable.
-        (cd old && bash scripts/backup.sh "$dir/out") > backup.log 2>&1
+        # As the README writes it: by name. Release 1.1.0 did not mark its scripts as
+        # executable, and the README says to put "bash" in front there.
+        case "$from" in v1.1.0) with=bash ;; *) with='' ;; esac
+        (cd old && $with scripts/backup.sh "$dir/out") > backup.log 2>&1
         ok "the backup script of $from works on its running server (exit code)" $? 0
         grep -m 1 '^Backup written' backup.log
         # What "git pull" does: this version's files take the place of the release's.
