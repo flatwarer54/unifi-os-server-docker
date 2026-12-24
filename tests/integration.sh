@@ -12,20 +12,24 @@
 #   backup    scripts/backup.sh, then scripts/restore.sh into an empty folder and over
 #             a running server. Each time the owner can sign in and the access point is
 #             still adopted.
+#   upgrade   The release before this one is installed and used, then updated the way
+#             CHANGELOG.md describes. Owner and access point are still there.
 #
-# usage: tests/integration.sh deploy|recreate|backup [VERSIONS_DIR]
+# usage: tests/integration.sh deploy|recreate|backup|upgrade [VERSIONS_DIR]
 # Needs a Linux Docker host with the compose.yaml ports free, curl, jq, openssl, and
 # python3 with the "cryptography" package (for tests/fake-ap.py). Removes what it made.
 # COMPOSE_FILE is honoured, which is how CI tests compose.private-cgroup.yaml.
 set -uo pipefail
 
 mode=${1:-}
-case "$mode" in deploy | recreate | backup) ;; *) echo "usage: $0 deploy|recreate|backup [VERSIONS_DIR]" >&2; exit 2 ;; esac
+case "$mode" in deploy | recreate | backup | upgrade) ;; *) echo "usage: $0 deploy|recreate|backup|upgrade [VERSIONS_DIR]" >&2; exit 2 ;; esac
 versions_dir=${2:-}
 [ -n "${COMPOSE_FILE:-}" ] || unset COMPOSE_FILE # CI sets it to nothing when it is not testing an override
 repo=$(cd "$(dirname "$0")/.." && pwd)
 # Newer than the Network version bundled in the image. Raise it when the image catches up.
 newer=${TEST_NETWORK:-11.1.61-38169-1}
+# The release before this one, and the Compose project name it used. Raise it after a release.
+from=${UPGRADE_FROM:-v1.0.0} from_project=unifi
 c=unifi-os-server
 mac=02:15:6d:00:00:42 # the simulated access point, tests/fake-ap.py
 fail=0
@@ -35,6 +39,10 @@ python3 -c 'import cryptography' 2> /dev/null ||
     { echo "python3 with the cryptography package is missing (Debian, Ubuntu: python3-cryptography)" >&2; exit 3; }
 if [ -n "$(docker ps -aq -f "name=^$c$")" ]; then
     echo "A container named $c already exists here. Not touching it." >&2
+    exit 3
+fi
+if [ "$mode" = upgrade ] && [ -n "$(docker ps -aq -f "label=com.docker.compose.project=$from_project")" ]; then
+    echo "A Compose project named $from_project already exists here. Not touching it." >&2
     exit 3
 fi
 
@@ -50,6 +58,7 @@ wipe_data() { # the data belongs to root and to other users inside the container
 }
 cleanup() {
     [ -n "$ap" ] && kill "$ap" 2> /dev/null
+    [ "$mode" = upgrade ] && docker compose -p "$from_project" down > /dev/null 2>&1
     docker compose down > /dev/null 2>&1
     wipe_data
     rm -rf "${dir:?}"
@@ -120,7 +129,7 @@ set_up() {
     echo "pass  first-run setup created the owner account"
     sign_in
     ok "the owner can sign in (0 = yes)" $? 0
-    ok "the console reports that it is set up" "$(curl -ks -m 10 "$ui/api/system" | jq -r .isSetup)" true
+    ok "the console no longer offers first-run setup (0 = no longer)" "$(curl -ks -m 10 "$ui/api/system" | grep -c '"isSetup":false')" 0
 }
 
 # device FILTER: run a jq filter on the simulated access point as Network sees it.
@@ -184,8 +193,18 @@ if [ "$mode" = deploy ]; then
     (cd alone && env -u COMPOSE_FILE docker compose down > /dev/null 2>&1)
 fi
 
-docker compose up -d || exit 1
+if [ "$mode" = upgrade ]; then
+    # The older release, the way someone installed it then.
+    mkdir old
+    git -C "$repo" archive "$from" compose.yaml fixes | tar -x -C old ||
+        { echo "FAIL  cannot read release $from from git (is the tag fetched?)"; exit 1; }
+    cp .env old/
+    (cd old && env -u COMPOSE_FILE docker compose up -d) || exit 1
+else
+    docker compose up -d || exit 1
+fi
 wait_network 300
+project() { docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$c"; }
 
 # ---------------------------------------------------------------- deploy
 
@@ -323,6 +342,24 @@ if [ "$mode" = backup ]; then
     bash scripts/restore.sh "$archive" --replace || { echo "FAIL  scripts/restore.sh --replace failed"; exit 1; }
     still_there "a restore with --replace"
     ok "what was made after the backup is gone" "$(x sh -c '[ -e /data/made-after-the-backup ] && echo still there')" ""
+fi
+
+# ---------------------------------------------------------------- upgrade
+
+if [ "$mode" = upgrade ]; then
+    ok "release $from runs, in its Compose project" "$(project)" "$from_project"
+    set_up
+    adopt
+
+    echo "--- update, as CHANGELOG.md describes it for $from"
+    docker stop -t 300 "$c" > /dev/null
+    ok "the old server shut down by itself (exit code, 137 = killed)" "$(docker inspect -f '{{.State.ExitCode}}' "$c")" 0
+    docker compose -p "$from_project" down > /dev/null 2>&1
+    ok "the old container is gone (containers left)" "$(docker ps -aq -f "name=^$c$" | wc -l)" 0
+    docker compose up -d || exit 1
+    still_there "the update from $from"
+    ok "the server is in the new Compose project" "$(project)" unifi-os-server
+    ok "seconds allowed for a shutdown" "$(docker inspect -f '{{.Config.StopTimeout}}' "$c")" 300
 fi
 
 [ "$fail" = 0 ] && echo "RESULT $mode passed" || echo "RESULT $mode FAILED"

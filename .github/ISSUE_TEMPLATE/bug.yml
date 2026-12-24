@@ -1,10 +1,22 @@
 name: Problem
 description: Something does not start, update or connect
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For a security problem use the Security tab, "Report a vulnerability".
+        Problems in the image itself belong at https://github.com/lemker/unifi-os-server/issues.
   - type: textarea
     id: what
     attributes:
       label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of this repository
+      description: The output of `git describe --tags --always`
     validations:
       required: true
   - type: input
@@ -21,5 +33,6 @@ body:
       description: |
         Remove addresses and account names first.
         `docker exec unifi-os-server systemctl --failed`
-        `docker exec unifi-os-server journalctl -b -u uos-network-guard -u unifi --no-pager | tail -100`
+        `docker exec unifi-os-server bash /opt/uos-fixes/network-guard.sh status`
+        `docker exec unifi-os-server journalctl -u uos-network-guard -u unifi --no-pager | tail -n 100`
       render: text

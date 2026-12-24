@@ -62,4 +62,4 @@ docker run --rm -i --network none -v "$data:/restore-target" --entrypoint sh "$i
     die "The restore stopped part-way. The data in $data is incomplete: run the restore again."
 
 docker compose up -d || die "The data is restored, but the server did not start. Try: docker compose up -d"
-echo "Restored. The server needs a few minutes to come up: docker compose ps"
+echo "Restored. The server needs about a minute to come up. Check with: docker compose ps"

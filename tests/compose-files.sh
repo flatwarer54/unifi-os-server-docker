@@ -21,8 +21,9 @@ expect "DEVICE_BIND_ADDRESS moves the device ports" "$(jq -r "[$service.ports[] 
 
 expect "every fix file is mounted" "$(jq -r "[$service.volumes[] | select(.read_only == true) | .source | sub(\".*/\"; \"\")] | sort | join(\" \")" <<< "$base")" \
     "$(cd fixes && printf '%s\n' * | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+# Compose 2.38 leaves "create_host_path" out when it is false, newer versions print it.
 expect "a missing fix file stops Docker instead of becoming an empty folder" \
-    "$(jq -r "[$service.volumes[] | select(.read_only == true) | .bind.create_host_path] | unique | join(\" \")" <<< "$base")" false
+    "$(jq -r "[$service.volumes[] | select(.read_only == true) | .bind.create_host_path == true] | unique | join(\" \")" <<< "$base")" false
 expect "a shutdown gets 5 minutes" "$(jq -r "$service.stop_grace_period" <<< "$base")" 5m0s
 
 # compose.private-cgroup.yaml repeats the volume list. Apart from the cgroup settings the

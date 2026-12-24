@@ -81,10 +81,10 @@ services:
     # them past ufw and firewalld. To listen on one address only, set UI_BIND_ADDRESS and
     # DEVICE_BIND_ADDRESS in .env. See "Who can reach it" in README.md.
     ports:
-      - ${UI_BIND_ADDRESS:+${UI_BIND_ADDRESS}:}11443:443 # Web UI
-      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS}:}8080:8080 # Device inform
-      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS}:}3478:3478/udp # STUN, also needed for remote management
-      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS}:}10001:10002/udp # Device discovery
+      - ${UI_BIND_ADDRESS:+${UI_BIND_ADDRESS:-}:}11443:443 # Web UI
+      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS:-}:}8080:8080 # Device inform
+      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS:-}:}3478:3478/udp # STUN, also needed for remote management
+      - ${DEVICE_BIND_ADDRESS:+${DEVICE_BIND_ADDRESS:-}:}10001:10002/udp # Device discovery
       # Optional, uncomment what you use:
       # - 8444:8444 # Hotspot portal (HTTPS)
       # - 8880-8882:8880-8882 # Hotspot redirect (HTTP)

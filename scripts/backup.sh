@@ -33,7 +33,7 @@ if [ -n "$container" ] && [ "$(docker inspect -f '{{.State.Running}}' "$containe
     network=$(docker exec "$container" dpkg-query -W -f='${Version}' unifi 2> /dev/null) || network=unknown
     echo "Stopping UniFi OS Server. This takes about half a minute."
     start_again() {
-        echo "Starting UniFi OS Server again. It needs a minute or two to come up."
+        echo "Starting UniFi OS Server again. It needs about a minute to come up."
         docker compose start > /dev/null || echo "Could not start it. Try: docker compose up -d" >&2
     }
     # Whatever goes wrong from here on, the server is started again.

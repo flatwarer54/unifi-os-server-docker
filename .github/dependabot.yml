@@ -1,14 +1,16 @@
 version: 2
 updates:
   # New lemker image releases. CI deploys each one before you decide.
+  # That pull request fails "Recorded versions match the image" on purpose: see
+  # CONTRIBUTING.md, "Updating the image".
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
     # Early adopters of v2.0.0 were hit by upgrade bugs. Let releases settle first.
+    # For Docker images Dependabot supports "default-days" only.
     cooldown:
-      default-days: 7
-      semver-major-days: 14
+      default-days: 14
   - package-ecosystem: github-actions
     directory: /
     schedule:

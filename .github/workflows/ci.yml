@@ -109,12 +109,28 @@ jobs:
       - name: Back up, restore on an empty host, restore over a running server
         run: bash tests/integration.sh backup
 
+  upgrade:
+    name: Update from the release before
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The test installs the previous release from its tag.
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Python package for the simulated access point
+        run: python3 -c 'import cryptography' || sudo apt-get install -y --no-install-recommends python3-cryptography
+      - name: Install the previous release, use it, update it
+        run: bash tests/integration.sh upgrade
+
   # The one check that branch protection asks for, so that jobs can be added or renamed
   # above without touching the repository's settings.
   all:
     name: All checks
     if: ${{ always() }}
-    needs: [checks, deploy, recreate, backup]
+    needs: [checks, deploy, recreate, backup, upgrade]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
