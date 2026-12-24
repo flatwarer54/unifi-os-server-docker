@@ -3,7 +3,16 @@
 This project follows [Semantic Versioning](https://semver.org/). A new UniFi OS major version
 is a new major version here.
 
-## Unreleased
+A release carries the maintainer's local date. Other days in the documents are as GitHub
+records them, in UTC, so something found an hour after a release can carry the next day.
+
+## 1.1.1 - 2026-12-23
+
+Corrections to 1.1.0. The image, the Compose files and the fixes are unchanged, so an
+update does not recreate the container.
+
+**Coming from 1.1.0:** before `git pull`, type `bash scripts/backup.sh` where the README
+says `scripts/backup.sh`. Afterwards the scripts work as written.
 
 ### Changed
 
@@ -16,6 +25,8 @@ is a new major version here.
   executable, so `scripts/backup.sh` and `scripts/restore.sh`, as the README writes them,
   answered "Permission denied". With `bash` in front they work, which is how the tests
   ran them. The tests now run them as the README does, and CI checks the mark.
+- `docs/review-2026-12.md` said that the Dependabot finding below came the day after
+  release 1.1.0. It came with the release, in the run that the merge started.
 
 ### Corrected
 
