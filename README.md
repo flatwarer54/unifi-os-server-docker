@@ -258,6 +258,9 @@ If the update changes the image or a fix, Compose recreates the container. The c
 away for a few minutes. Your network keeps working. CI installs an earlier release, sets
 it up, adopts an access point and updates it this way.
 
+On release 1.1.0 the first line answers "Permission denied": its scripts were not marked
+as executable. Run `bash scripts/backup.sh` there. After the update the line works.
+
 - **Network application:** update it in the web UI, whenever you like. The guard remembers
   the new version.
 - **UniFi OS:** comes with a new image. Read the [changelog](CHANGELOG.md) first.
