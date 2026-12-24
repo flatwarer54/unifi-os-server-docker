@@ -67,7 +67,7 @@ Every line is a test that CI runs on each pull request and on `main`.
 | If UniFi OS cannot, the old version is refused and the guard restores the newer one | `integration.sh recreate` |
 | If nobody can, Network stays stopped, the guard keeps trying, and the README's way out works | `integration.sh recreate` |
 | A backup restores into an empty folder and over a running server | `integration.sh backup` |
-| Releases 1.0.0 and 1.1.0, set up and in use, update to this version with the steps in the README | `integration.sh upgrade`, once for each |
+| Releases 1.0.0, 1.1.0 and 1.1.1, set up and in use, update to this version with the steps in the README | `integration.sh upgrade`, once for each |
 | The guard decides correctly in each situation listed there (27 in December 2026) | `guard-logic.sh` |
 | Those cases notice each deliberate break of the guard (22) | `guard-mutations.sh` |
 | The Compose files are what the documents say they are | `compose-files.sh` |

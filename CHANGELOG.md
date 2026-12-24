@@ -6,6 +6,13 @@ is a new major version here.
 A release carries the maintainer's local date. Other days in the documents are as GitHub
 records them, in UTC, so something found an hour after a release can carry the next day.
 
+## Unreleased
+
+### Changed
+
+- The update test also starts from release 1.1.1. It runs that release's backup script by
+  name, as the README writes it, and with `bash` in front only for release 1.1.0.
+
 ## 1.1.1 - 2026-12-23
 
 Corrections to 1.1.0. The image, the Compose files and the fixes are unchanged, so an
