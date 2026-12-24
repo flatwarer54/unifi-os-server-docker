@@ -151,8 +151,8 @@ need to.
 
 **A trap.** An empty address is not valid in Compose's long port syntax, and
 `${VAR:-0.0.0.0}` changes the default. The lines use `${VAR:+${VAR:-}:}`, which adds
-"address:" only when the variable is set. Compose 2.38 warns about each variable that is
-missing from `.env`, so `.env.example` has both, empty.
+"address:" only when the variable is set. The inner `:-` looks useless and is not:
+without it Compose 2.38 prints "variable is not set" for every port line.
 
 ## 12. The Compose project is called `unifi-os-server`.
 

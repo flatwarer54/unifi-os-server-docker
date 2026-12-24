@@ -4,7 +4,8 @@
 #
 #   deploy    A fresh install comes up. First-run setup works. A simulated access point
 #             is adopted. The server shuts down cleanly and comes back with the access
-#             point still connected.
+#             point still connected. An update that changes only a fix reaches the
+#             container.
 #   recreate  Network is updated, then the container is recreated in three situations:
 #             UniFi OS still has the update and restores it itself; the update is lost
 #             and the guard restores it; the version cannot be restored at all and
@@ -240,9 +241,22 @@ if [ "$mode" = deploy ]; then
     docker compose start > /dev/null 2>&1 || exit 1
     still_there "a restart"
     ok "PostgreSQL found its data cleanly shut down" "$(x sh -c 'cat /var/log/postgresql/*.log' | grep -cE 'not properly shut down|was interrupted')" 0
-    info "the last services to stop were:"
+    info "services in the order they finished stopping (docs/observations.md, \"Shutdown\"):"
     x journalctl --no-pager -o short-precise --since "@$stop_at" --until "@$((stop_at + took + 2))" |
-        grep -E 'Stopped |Stopping ' | tail -n 12 | cut -c1-150
+        sed -n -E 's/^[A-Za-z]+ [0-9]+ ([0-9:]+)\.[0-9]+ [^ ]+ systemd\[1\]: Stopped ([^ ]+\.service).*/      \1 \2/p'
+
+    echo "--- an update that changes only a fix"
+    before=$(docker inspect -f '{{.Id}}' "$c")
+    # git puts a new file in place of a changed one. Do the same.
+    { cat fixes/network-guard.sh; echo "# changed by the test"; } > guard.new && mv guard.new fixes/network-guard.sh
+    docker compose up -d > /dev/null 2>&1
+    ok "with the old label Compose keeps the container" "$([ "$(docker inspect -f '{{.Id}}' "$c")" = "$before" ] && echo kept)" kept
+    ok "and the container still has the old file (lines with the change)" "$(x grep -c 'changed by the test' /opt/uos-fixes/network-guard.sh)" 0
+    bash scripts/fixes-hash.sh --write > /dev/null
+    docker compose up -d > /dev/null 2>&1 || exit 1
+    ok "with the new label Compose makes a new container" "$([ "$(docker inspect -f '{{.Id}}' "$c")" != "$before" ] && echo new)" new
+    still_there "an update of a fix"
+    ok "the new container has the new file (lines with the change)" "$(x grep -c 'changed by the test' /opt/uos-fixes/network-guard.sh)" 1
 fi
 
 # ---------------------------------------------------------------- recreate
@@ -317,7 +331,9 @@ if [ "$mode" = backup ]; then
     adopt
 
     echo "--- backup"
+    began=$SECONDS
     bash scripts/backup.sh "$dir/out" || { echo "FAIL  scripts/backup.sh failed"; exit 1; }
+    info "backup.sh took $((SECONDS - began)) s, and the console was away for most of it"
     archives=("$dir"/out/*.tgz)
     archive=${archives[0]}
     ok "one archive was written" "${#archives[@]}" 1
@@ -334,7 +350,9 @@ if [ "$mode" = backup ]; then
     echo "--- restore into an empty folder, as on a new host"
     docker compose down > /dev/null 2>&1
     wipe_data
+    began=$SECONDS
     bash scripts/restore.sh "$archive" || { echo "FAIL  scripts/restore.sh failed"; exit 1; }
+    info "restore.sh took $((SECONDS - began)) s"
     still_there "a restore into an empty folder"
 
     echo "--- restore over a running server, with --replace"

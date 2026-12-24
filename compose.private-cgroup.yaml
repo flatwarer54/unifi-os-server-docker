@@ -1,9 +1,9 @@
 # Optional. Keeps the container out of the host's cgroup tree.
 #
 # compose.yaml alone uses "cgroup: host" and mounts the host's /sys/fs/cgroup writable,
-# as upstream does: a root process in the container can then see and change the resource
-# limits of everything else on the host. With this file the container gets its own
-# cgroup namespace instead and sees only itself.
+# as upstream does: a root process in the container can then see the cgroups of
+# everything else on the host and write to that tree. With this file the container gets
+# its own cgroup namespace instead and sees only itself.
 #
 # Needs Docker Engine 28.0 or newer ("writable-cgroups" does not exist before) and
 # Docker Compose 2.24 or newer ("!override"). Older Docker stops with

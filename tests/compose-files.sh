@@ -14,6 +14,8 @@ service='.services["unifi-os-server"]'
 base=$(render -f compose.yaml) || exit 1
 private=$(render -f compose.yaml -f compose.private-cgroup.yaml) || exit 1
 
+expect "one service, and its image is pinned by tag and digest" \
+    "$(jq -r '[(.services | length), (.services[].image | test("^ghcr\\.io/lemker/unifi-os-server:v[0-9.]+@sha256:[0-9a-f]{64}$"))] | join(" ")' <<< "$base")" "1 true"
 expect "ports are open on every address unless told otherwise" "$(jq -r "[$service.ports[].host_ip // \"any\"] | unique | join(\" \")" <<< "$base")" any
 bound=$(UI_BIND_ADDRESS=127.0.0.1 DEVICE_BIND_ADDRESS=192.0.2.5 render -f compose.yaml)
 expect "UI_BIND_ADDRESS moves the web UI" "$(jq -r "$service.ports[] | select(.target == 443) | .host_ip" <<< "$bound")" 127.0.0.1

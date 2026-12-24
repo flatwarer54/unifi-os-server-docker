@@ -108,7 +108,7 @@ that page can claim the console. The browser warns about the certificate because
 self-signed.
 
 `main` only changes through pull requests that pass every test. To stay on a release
-instead, check out its tag, for example `git checkout v1.1.0`.
+instead, check out its tag. `git tag --list` shows them.
 
 ### Settings
 
@@ -149,9 +149,9 @@ not block it. Docker describes this in
 ### Tighter isolation (optional, Docker 28 or newer)
 
 The container runs systemd. By default it gets the host's whole cgroup tree, writable, as
-in upstream's example: a root process inside can see and change the resource limits of
-everything else on the host. Docker 28 can give the container its own instead. Add this
-line to `.env`, then run `docker compose up -d`:
+in upstream's example: a root process inside can see the cgroups of everything else on
+the host and write to that tree. Docker 28 can give the container its own instead. Add
+this line to `.env`, then run `docker compose up -d`:
 
 ```sh
 COMPOSE_FILE=compose.yaml:compose.private-cgroup.yaml
@@ -277,8 +277,8 @@ git pull
 docker compose up -d
 ```
 
-Then copy the two new `*_BIND_ADDRESS` lines from `.env.example` into your `.env`. They can
-stay empty. CI installs release 1.0.0 and updates it exactly this way.
+CI installs release 1.0.0, sets it up, adopts an access point and updates it exactly this
+way. The new settings in `.env.example` are optional.
 
 ## Upgrade from lemker v1.x (UniFi OS 5)
 
