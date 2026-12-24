@@ -3,6 +3,19 @@
 This project follows [Semantic Versioning](https://semver.org/). A new UniFi OS major version
 is a new major version here.
 
+## Unreleased
+
+### Changed
+
+- The update test also starts from release 1.1.0, with the README's usual steps: backup,
+  `git pull`, `docker compose up -d`.
+
+### Corrected
+
+- The entry for 1.1.0 said that Dependabot waits 14 days before proposing a new image. For
+  images on ghcr.io it does not wait: `docs/observations.md`, "Dependabot". The entry
+  below is corrected. The tag `v1.1.0` keeps the old text.
+
 ## 1.1.0 - 2026-12-23
 
 Fixes for the findings of a review in December 2026. Each finding and what was done about
@@ -22,7 +35,8 @@ it is in [docs/review-2026-12.md](docs/review-2026-12.md). The image is unchange
   created an empty folder in its place and the server ran without the fix.
 - An update that changes only a fix now takes effect with `docker compose up -d`.
 - CI runs on pull requests, including those from forks and Dependabot, and on `main`.
-- Dependabot waits 14 days before proposing a new image.
+- Dependabot's settings for the image no longer name an option that does not exist for
+  Docker images.
 
 ### Added
 
