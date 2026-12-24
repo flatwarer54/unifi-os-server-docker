@@ -89,6 +89,17 @@ Docker's release notes name `writable-cgroups` first in 28.0.0. The last row is
 | `create_host_path: false` in the rendered configuration | Compose 2.38 leaves it out, Compose 5.6 prints it | `tests/compose-files.sh` copes with both |
 | An empty `host_ip` | Rejected: "invalid ip address" | `docs/decisions.md`, 11 |
 
+## Dependabot
+
+Seen on 24 December 2026, in the two runs that GitHub started when the settings in
+`.github/dependabot.yml` reached `main`. No pull request from Dependabot has been seen.
+
+| What | Seen | See it again |
+|---|---|---|
+| The 14-day wait for a new image | Not applied. The log says: "No verified registry publication date source for ghcr.io; skipping cooldown for lemker/unifi-os-server:v2.0.0". | `gh run list --event dynamic`, then `gh run view RUN_ID --log` for the run named "docker_compose in /. - Update" |
+| The 7-day wait for a new version of an action | Applied. The log says "Initializing cooldown filter" and counts the days since each release. | The same, for the run named "github_actions in /. - Update" |
+| What it proposed | Nothing. The image and both actions were the latest: "No update needed". | Both runs |
+
 ## Things that mislead
 
 - **`journalctl -b` in the container is not "since this container started".** The journal

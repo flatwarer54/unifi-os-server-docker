@@ -53,7 +53,11 @@ a step people forget.
 
 **Why.** `latest` moved users from UniFi OS 5 to 6 without asking, and early users of
 lemker v2.0.0 hit upgrade bugs. The digest makes the image impossible to change under the
-same tag. Dependabot proposes a new image only after it has been out for 14 days.
+same tag. Dependabot was meant to propose a new image only after it had been out for 14
+days. It does not: for images on ghcr.io it has no publication date and skips the wait
+(seen on 24 December 2026: `docs/observations.md`, "Dependabot"). The setting stays, in
+case that changes. Until then the waiting is the maintainer's:
+CONTRIBUTING.md, "Updating the image".
 
 **What it costs.** A pull request that changes the image always fails the step "Recorded
 versions match the image", because the contents changed. That is on purpose: a person has
@@ -222,3 +226,17 @@ disagree about style, and the first push of this repository failed on notes only
 
 **Why.** The owner decided it. Nothing private belongs in it: no addresses, host names or
 accounts of the owner's network. The history was checked for that in December 2026.
+
+## 21. The update test starts from every release the README gives update steps for.
+
+**Why.** The README tells people on release 1.0.0 how to get to this version, and
+everyone else to back up, `git pull` and `docker compose up -d`. Each is a promise, so
+each is tested: `tests/integration.sh upgrade` runs once for each release in the `from`
+list of the `upgrade` job in `.github/workflows/ci.yml`. Added on 24 December 2026, after
+release 1.1.0.
+
+**What it costs.** One more CI job of about three minutes for each release in the list.
+They run side by side.
+
+**Decide again when** the list gets long. A release can leave it when the README no
+longer says how to update from it.

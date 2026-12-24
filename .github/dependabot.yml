@@ -8,7 +8,11 @@ updates:
     schedule:
       interval: weekly
     # Early adopters of v2.0.0 were hit by upgrade bugs. Let releases settle first.
-    # For Docker images Dependabot supports "default-days" only.
+    # For Docker images Dependabot supports "default-days" only. On 24 December 2026 it
+    # did not apply even that to this image: its log said that it has no publication date
+    # for images on ghcr.io and skips the wait (docs/observations.md, "Dependabot"). Kept
+    # in case that changes. Until then the waiting is yours: CONTRIBUTING.md, "Updating
+    # the image".
     cooldown:
       default-days: 14
   - package-ecosystem: github-actions

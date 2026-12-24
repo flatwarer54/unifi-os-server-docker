@@ -255,7 +255,8 @@ docker compose up -d
 ```
 
 If the update changes the image or a fix, Compose recreates the container. The console is
-away for a few minutes. Your network keeps working.
+away for a few minutes. Your network keeps working. CI installs an earlier release, sets
+it up, adopts an access point and updates it this way.
 
 - **Network application:** update it in the web UI, whenever you like. The guard remembers
   the new version.

@@ -45,7 +45,9 @@ in WSL. Leave the real-image tests to CI.
    copies what CI recorded into `versions/` and the README.
 3. Read `git diff -- versions`. Read lemker's
    [release notes](https://github.com/lemker/unifi-os-server/releases) and the issues
-   opened since.
+   opened since. Dependabot does not wait before it proposes a new image
+   (`docs/observations.md`, "Dependabot"), so the waiting is yours: early users of v2.0.0
+   hit upgrade bugs in its first days.
 4. If the image now bundles the Network version in `TEST_NETWORK` or a newer one, raise
    `TEST_NETWORK` in `tests/integration.sh`. Otherwise the recreate test has nothing to show.
 5. If UniFi OS changed: the numbers in `docs/observations.md` are from the image named
@@ -56,9 +58,13 @@ in WSL. Leave the real-image tests to CI.
 
 1. `CHANGELOG.md`: give the entry its version and date.
 2. Merge. Tag `vX.Y.Z` on `main` and publish a GitHub release.
-3. Afterwards, on a branch: set `UPGRADE_FROM` in `tests/integration.sh` to the release
-   you just made, with its project name, so that the next change is tested as an update
-   from it.
+3. Afterwards, on a branch: make the release you just made the default of `UPGRADE_FROM`
+   in `tests/integration.sh`, and add it to the `from` list of the `upgrade` job in
+   `.github/workflows/ci.yml`, so that the next change is tested as an update from it. If
+   the README gives that release its own update steps, give it its own branch in the
+   test's upgrade section, as release 1.0.0 has. Name it in the table "What is shown" of
+   `AGENTS.md`. Take a release out of the list when the README no longer says how to
+   update from it.
 
 ## Repository settings
 

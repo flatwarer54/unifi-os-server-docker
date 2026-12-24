@@ -13,8 +13,9 @@
 #   backup    scripts/backup.sh, then scripts/restore.sh into an empty folder and over
 #             a running server. Each time the owner can sign in and the access point is
 #             still adopted.
-#   upgrade   The release before this one is installed and used, then updated the way
-#             CHANGELOG.md describes. Owner and access point are still there.
+#   upgrade   An earlier release (UPGRADE_FROM) is installed and used, then updated the
+#             way the README describes for that release. Owner and access point are
+#             still there.
 #
 # usage: tests/integration.sh deploy|recreate|backup|upgrade [VERSIONS_DIR]
 # Needs a Linux Docker host with the compose.yaml ports free, curl, jq, openssl, and
@@ -29,8 +30,11 @@ versions_dir=${2:-}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 # Newer than the Network version bundled in the image. Raise it when the image catches up.
 newer=${TEST_NETWORK:-11.1.61-38169-1}
-# The release before this one, and the Compose project name it used. Raise it after a release.
-from=${UPGRADE_FROM:-v1.0.0} from_project=unifi
+# The release to update from, and the Compose project name it used. CI runs this mode
+# once for each release the README gives update steps for. After a release:
+# CONTRIBUTING.md, "Releasing".
+from=${UPGRADE_FROM:-v1.1.0}
+case "$from" in v1.0.0) from_project=unifi ;; *) from_project=unifi-os-server ;; esac
 c=unifi-os-server
 mac=02:15:6d:00:00:42 # the simulated access point, tests/fake-ap.py
 fail=0
@@ -195,9 +199,9 @@ if [ "$mode" = deploy ]; then
 fi
 
 if [ "$mode" = upgrade ]; then
-    # The older release, the way someone installed it then.
+    # The older release, the way someone installed it then: a copy of the repository.
     mkdir old
-    git -C "$repo" archive "$from" compose.yaml fixes | tar -x -C old ||
+    git -C "$repo" archive "$from" | tar -x -C old ||
         { echo "FAIL  cannot read release $from from git (is the tag fetched?)"; exit 1; }
     cp .env old/
     (cd old && env -u COMPOSE_FILE docker compose up -d) || exit 1
@@ -369,17 +373,38 @@ if [ "$mode" = upgrade ]; then
     set_up
     adopt
 
-    echo "--- update, as CHANGELOG.md describes it for $from"
-    docker stop -t 300 "$c" > /dev/null
-    ok "the old server shut down by itself (exit code, 137 = killed)" "$(docker inspect -f '{{.State.ExitCode}}' "$c")" 0
-    docker compose -p "$from_project" down > /dev/null 2>&1
-    ok "the old container is gone (containers left)" "$(docker ps -aq -f "name=^$c$" | wc -l)" 0
-    bash scripts/backup.sh "$dir/out" > backup.log 2>&1
-    ok "backup.sh works while no server exists (exit code)" $? 0
-    tail -n 2 backup.log | head -n 1
-    docker compose up -d || exit 1
-    still_there "the update from $from"
-    ok "the server is in the new Compose project" "$(project)" unifi-os-server
+    if [ "$from" = v1.0.0 ]; then
+        echo "--- update, as the README describes it for release 1.0.0"
+        docker stop -t 300 "$c" > /dev/null
+        ok "the old server shut down by itself (exit code, 137 = killed)" "$(docker inspect -f '{{.State.ExitCode}}' "$c")" 0
+        docker compose -p "$from_project" down > /dev/null 2>&1
+        ok "the old container is gone (containers left)" "$(docker ps -aq -f "name=^$c$" | wc -l)" 0
+        bash scripts/backup.sh "$dir/out" > backup.log 2>&1
+        ok "backup.sh works while no server exists (exit code)" $? 0
+        grep -m 1 '^Backup written' backup.log
+        docker compose up -d || exit 1
+        still_there "the update from $from"
+        ok "the server is in the new Compose project" "$(project)" unifi-os-server
+    else
+        echo "--- update, as the README describes it: backup, git pull, docker compose up -d"
+        before=$(docker inspect -f '{{.Id}}' "$c")
+        (cd old && bash scripts/backup.sh "$dir/out") > backup.log 2>&1
+        ok "the backup script of $from works on its running server (exit code)" $? 0
+        grep -m 1 '^Backup written' backup.log
+        # What "git pull" does: this version's files take the place of the release's.
+        rm -rf "${dir:?}/old/fixes" "${dir:?}/old/scripts"
+        cp -R compose*.yaml fixes scripts old/
+        (cd old && docker compose up -d) || exit 1
+        still_there "the update from $from"
+        ok "the server is still in its Compose project" "$(project)" unifi-os-server
+        ok "the container has the label of this version's fixes" \
+            "$(docker inspect -f '{{index .Config.Labels "io.github.flatwarer54.uos-fixes.sha256"}}' "$c")" "$(bash scripts/fixes-hash.sh)"
+        if [ "$(docker inspect -f '{{.Id}}' "$c")" = "$before" ]; then
+            info "Compose kept the container: nothing that it is made from changed since $from"
+        else
+            info "Compose made a new container: the image, a fix or a setting changed since $from"
+        fi
+    fi
     ok "seconds allowed for a shutdown" "$(docker inspect -f '{{.Config.StopTimeout}}' "$c")" 300
 fi
 

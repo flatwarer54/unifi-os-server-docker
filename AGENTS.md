@@ -67,7 +67,7 @@ Every line is a test that CI runs on each pull request and on `main`.
 | If UniFi OS cannot, the old version is refused and the guard restores the newer one | `integration.sh recreate` |
 | If nobody can, Network stays stopped, the guard keeps trying, and the README's way out works | `integration.sh recreate` |
 | A backup restores into an empty folder and over a running server | `integration.sh backup` |
-| Release 1.0.0 updates to this one with the steps in the README | `integration.sh upgrade` |
+| Releases 1.0.0 and 1.1.0, set up and in use, update to this version with the steps in the README | `integration.sh upgrade`, once for each |
 | The guard decides correctly in each situation listed there (27 in December 2026) | `guard-logic.sh` |
 | Those cases notice each deliberate break of the guard (22) | `guard-mutations.sh` |
 | The Compose files are what the documents say they are | `compose-files.sh` |
@@ -90,7 +90,10 @@ Most important first. Each says how to find out.
    Network 11**. Both tests run with the defaults and the bundled Network.
 6. **Other hosts**: Docker older than 28, Podman, rootless Docker, SELinux, Synology,
    QNAP, NFS. And the upgrade from lemker v1.x, which the README describes untested.
-7. **Dependabot's pull requests.** None had arrived when this was written.
+7. **Dependabot's pull requests.** None had arrived by 24 December 2026. Dependabot ran
+   that day and found nothing to update. Its log showed that the 14-day wait in
+   `.github/dependabot.yml` is not applied to this image: `docs/observations.md`,
+   "Dependabot".
 
 ## What must stay true
 
@@ -135,6 +138,8 @@ Each of these cost time once.
   without a login, the field was empty and not `true`. Calls under `/proxy/network/`
   need the cookie and the `X-Csrf-Token` header that `/api/auth/login` returns.
 - The tests refuse to start if a container named `unifi-os-server` exists.
+- GitHub writes the squash merge of a pull request under the account's profile name,
+  whatever `git config user.name` says on your machine.
 - More, about the container itself, in `docs/observations.md`, "Things that mislead".
 
 ## Worth doing next
